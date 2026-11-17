@@ -1,0 +1,24 @@
+# MODALITA' 1 (consigliata): elenco modificabile dalla card (matita in alto a destra)
+type: custom:smart-medicine-card
+name: Medicine
+slots: 12                 # quanti posti per le medicine (devono esistere negli helper generati)
+settings_action:          # opzionale: icona ingranaggio con una azione di Home Assistant
+  action: navigate
+  navigation_path: /config/helpers
+buttons:                  # opzionale: bottoni in fondo
+  - name: Storico
+    icon: mdi:history
+    tap_action:
+      action: navigate
+      navigation_path: /history
+
+# MODALITA' 2: elenco fisso scritto qui (non modificabile dalla card). Si puo' usare insieme a slots.
+# type: custom:smart-medicine-card
+# medicines:
+#   - name: Vitamina D
+#     dose: 1 capsula
+#     time: "08:00"
+#     days: [mon, tue, wed, thu, fri]
+#     icon: mdi:white-balance-sunny
+#     taken_entity: input_boolean.mia_vitamina_presa
+#     missed_entity: input_boolean.mia_vitamina_dimenticata

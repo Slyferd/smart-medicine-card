@@ -1,0 +1,8 @@
+{
+  "name": "smart-medicine-card",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Smart Medicine Card per Home Assistant",
+  "scripts": { "test": "node tests/smoke.js" },
+  "devDependencies": { "jsdom": "^31.0.0" }
+}
