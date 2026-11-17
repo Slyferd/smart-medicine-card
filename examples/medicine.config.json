@@ -1,0 +1,33 @@
+{
+  "notify_service": "notify.mobile_app_il_tuo_telefono",
+  "card_name": "Medicine",
+  "slots": 12,
+  "medicines": [
+    {
+      "name": "Vitamina D",
+      "dose": "1 capsula",
+      "time": "08:00",
+      "icon": "mdi:white-balance-sunny"
+    },
+    {
+      "name": "Paracetamolo",
+      "dose": "1 pastiglia",
+      "time": "12:30",
+      "days": [
+        "mon",
+        "wed",
+        "fri"
+      ]
+    },
+    {
+      "name": "Magnesio",
+      "dose": "1 bustina",
+      "time": "22:30",
+      "icon": "mdi:weather-night"
+    }
+  ],
+  "alexa_service": "notify.alexa_media_il_tuo_speaker",
+  "presence_entities": [
+    "person.il_tuo_nome"
+  ]
+}
