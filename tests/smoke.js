@@ -69,19 +69,19 @@ const calls3 = []; const hass3 = { states: S2, callService: (d, s, data) => call
 el3.setConfig({ slots: 3 }); el3.hass = hass3;
 const r3 = el3.shadowRoot;
 r3.querySelector('[data-act="edit"]').click();
-console.log('15 schede visibili:', [...r3.querySelectorAll('.tab')].map(x => x.textContent).join(' / '));
-r3.querySelector('[data-act="tab"][data-tab="notif"]').click();
+console.log('15 ingranaggio: solo Medicine, niente schede:', r3.querySelectorAll('.row').length, 'righe |', !r3.querySelector('.srow'));
+r3.querySelector('[data-act="notif"]').click();
 console.log('16 impostazioni:', [...r3.querySelectorAll('.srow .mname')].map(x => x.textContent).join(' | '));
 r3.querySelector('[data-act="sw"][data-e="input_boolean.med_alexa_attiva"]').click();
 r3.querySelector('[data-act="opt"][data-e="input_select.med_ripeti_minuti"][data-v="15"]').click();
 console.log('17 chiamate:', JSON.stringify(calls3));
 S2['input_boolean.med_alexa_attiva'] = { state: 'on' }; S2['input_select.med_ripeti_minuti'] = { state: '15', attributes: { options: ['5', '10', '15', '30'] } }; el3.hass = hass3;
 console.log('18 stato aggiornato:', r3.querySelector('.sw.on') ? 'switch acceso' : 'ERRORE', '|', r3.querySelector('.opt.on[data-e="input_select.med_ripeti_minuti"]').textContent);
-r3.querySelector('[data-act="tab"][data-tab="med"]').click();
+r3.querySelector('[data-act="edit"]').click();
 console.log('19 torna a Medicine:', r3.querySelectorAll('.row').length, 'righe');
 const el5 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el5);
 el5.setConfig({ slots: 3 }); el5.hass = hass; el5.shadowRoot.querySelector('[data-act="edit"]').click();
-console.log('20 senza helper notifiche, schede:', el5.shadowRoot.querySelectorAll('.tab').length);
+console.log('20 senza helper notifiche, pannello Notifiche:', !!el5.shadowRoot.querySelector('.srow'));
 
 // ---- 21+: scelta di telefoni, altoparlanti e persone ----
 const el6 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el6);
@@ -96,7 +96,7 @@ const calls6 = []; const hass6 = { states: S3,
   services: { notify: { mobile_app_slyferd: {}, mobile_app_mamma: {}, alexa_media_echo_dot_studio: {}, alexa_media_cucina: {}, altro: {} } },
   callService: (d, s, data) => calls6.push([d, s, data.entity_id, data.value || data.option || '']) };
 el6.setConfig({ slots: 3 }); el6.hass = hass6;
-const r6 = el6.shadowRoot; r6.querySelector('[data-act="edit"]').click(); r6.querySelector('[data-act="tab"][data-tab="notif"]').click();
+const r6 = el6.shadowRoot; r6.querySelector('[data-act="notif"]').click();
 const chips = (ent) => [...r6.querySelectorAll(`[data-e="${ent}"]`)].map(x => x.textContent + (x.classList.contains('on') ? '*' : '')).join(', ');
 console.log('21 telefoni:', chips('input_text.med_notify_telefoni'));
 console.log('22 altoparlanti:', chips('input_text.med_notify_speaker'));
@@ -112,11 +112,11 @@ el7.setConfig({ slots: 3 }); el7.hass = hass3;
 const r7 = el7.shadowRoot;
 console.log('25 icone:', r7.querySelectorAll('#tools .round').length);
 r7.querySelector('[data-act="notif"]').click();
-console.log('26 campanella apre Notifiche:', !!r7.querySelector('.srow'), '| tab attiva:', r7.querySelector('.tab[aria-selected="true"]').textContent);
+console.log('26 campanella apre Notifiche:', !!r7.querySelector('.srow'), '| righe Medicine nascoste:', !r7.querySelector('.row'), '| icone attive:', r7.querySelectorAll('#tools .round.on').length);
 r7.querySelector('[data-act="edit"]').click();
 console.log('27 ingranaggio torna a Medicine:', r7.querySelectorAll('.row').length, 'righe');
 r7.querySelector('[data-act="notif"]').click(); r7.querySelector('[data-act="notif"]').click();
-console.log('28 campanella richiude:', !r7.querySelector('.tabs'));
+console.log('28 campanella richiude:', !r7.querySelector('.srow') && !r7.querySelector('#tools .round.on'));
 const el8 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el8);
 el8.setConfig({ slots: 3 }); el8.hass = hass;
 console.log('29 senza helper notifiche, niente campanella:', !el8.shadowRoot.querySelector('[data-act="notif"]'));
