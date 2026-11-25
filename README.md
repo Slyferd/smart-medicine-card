@@ -1,5 +1,9 @@
 # Smart Medicine Card
 
+[![Apri il tuo Home Assistant e mostra Smart Medicine Card nel Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Slyferd&repository=smart-medicine-card&category=plugin)
+[![Release](https://img.shields.io/github/v/release/Slyferd/smart-medicine-card)](https://github.com/Slyferd/smart-medicine-card/releases)
+[![Validazione HACS](https://github.com/Slyferd/smart-medicine-card/actions/workflows/validate.yaml/badge.svg)](https://github.com/Slyferd/smart-medicine-card/actions/workflows/validate.yaml)
+
 Card Lovelace per Home Assistant che tiene traccia delle medicine di ogni giorno:
 elenco di oggi con orari, barra di avanzamento, tasti **Presa** / **Dimenticata**
 e notifica sul telefono che si ripete finché non rispondi.
@@ -19,9 +23,27 @@ Tema scuro pensato per le dashboard di Home Assistant. Nessuna dipendenza, un so
 - Colori ed estetica modificabili con variabili CSS (`--smc-*`)
 - `tools/genera_package.py` crea helper, script, automazioni e card da **un solo file JSON**
 
+## Installazione
+
+### Con un clic (Home Assistant 2026.11 o successivo)
+
+1. Premi il pulsante **Open your Home Assistant instance** qui sopra: si apre la card nel **Marketplace** del tuo Home Assistant
+   (se è la prima volta, ti chiede l'indirizzo del tuo Home Assistant, per esempio `http://homeassistant.local:8123`)
+2. Premi **Download** e conferma: la risorsa della dashboard viene aggiunta in automatico
+3. Ricarica il browser con la cache svuotata (Ctrl+F5)
+
+Il pulsante funziona anche con HACS sulle versioni precedenti alla 2026.11, oppure apri a mano
+Impostazioni → Marketplace → ⋮ → **Custom repositories**, incolla `https://github.com/Slyferd/smart-medicine-card`
+e scegli la categoria **Dashboard**.
+
+### A mano
+
+Copia `smart-medicine-card.js` in `/config/www/` e aggiungi la risorsa `/local/smart-medicine-card.js`
+(tipo *Modulo JavaScript*). I dettagli sono in [docs/installazione.md](docs/installazione.md).
+
 ## Avvio rapido
 
-1. Installa la card (vedi [docs/installazione.md](docs/installazione.md))
+1. Installa la card (vedi [Installazione](#installazione))
 2. Copia `examples/medicine.config.json`, inserisci le tue medicine iniziali e il tuo servizio notify
 3. Genera i file: `python3 tools/genera_package.py mio.json`
 4. Metti `output/medicine_package.yaml` in `/config/packages/`, crea le 3 automazioni da
@@ -57,7 +79,7 @@ una nuova regola di ricorrenza in `_items()` e nel template di `auto_promemoria(
 
 ## Ispirazione
 
-Lo stile grafico (disegno a sinistra, badge di stato, barra di avanzamento, icone tonde in alto a destra)
+Lo stile grafico (disegno a sinistra, badge di stato, barra di avanzamento, icone in alto a destra)
 si ispira alle card di [Simonz82/smart-home-cards](https://github.com/Simonz82/smart-home-cards).
 Il codice è scritto da zero.
 

@@ -1,5 +1,5 @@
 /*!
- * Smart Medicine Card v0.4.0
+ * Smart Medicine Card v0.5.0
  * Card Lovelace per Home Assistant: promemoria e tracciamento medicine.
  * Licenza MIT. Nessuna dipendenza esterna.
  *
@@ -27,7 +27,7 @@
  */
 
 /* ============================== 1. COSTANTI ============================== */
-const SMC_VERSION = '0.4.0';
+const SMC_VERSION = '0.5.0';
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
 const GIORNI_BREVI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];

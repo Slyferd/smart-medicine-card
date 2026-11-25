@@ -1,6 +1,6 @@
 # Changelog
 
-## Non rilasciato
+## 0.5.0
 - Seconda icona (campanella) accanto all'ingranaggio: apre il pannello Notifiche. L'ingranaggio apre il pannello Medicine. La campanella compare solo se gli helper delle notifiche esistono.
 - I due pannelli sono separati: niente più barra delle schede Medicine / Notifiche, ogni icona apre solo il suo.
 - Icone in alto a destra disposte in orizzontale, con forma quadrata ad angoli arrotondati ed effetto al passaggio del mouse (si illuminano e si alzano leggermente).

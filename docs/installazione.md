@@ -1,9 +1,15 @@
 # Installazione
 
-## Con Marketplace / HACS (consigliato, dopo aver pubblicato il repository su GitHub)
+## Con Marketplace / HACS (consigliato)
 
 Da Home Assistant 2026.11 HACS è integrato nel **Marketplace** (Impostazioni → Marketplace).
 Prima della 2026.11 si usa l'app HACS, con gli stessi passaggi.
+
+Il modo più rapido è il pulsante qui sotto, che apre la card direttamente nel tuo Home Assistant:
+
+[![Apri il tuo Home Assistant e mostra Smart Medicine Card nel Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Slyferd&repository=smart-medicine-card&category=plugin)
+
+In alternativa, a mano:
 
 1. Marketplace → menu a tre puntini → **Custom repositories**
 2. Incolla l'URL di questo repository, categoria **Dashboard** (Lovelace)
@@ -81,3 +87,10 @@ Come per la 0.3: sostituisci `medicine_package.yaml` e `smart-medicine-card.js`,
 `...js?v=0.4.0`, ricarica *Input text*, *Input boolean*, *Input select* e *Script* (o riavvia) e svuota la cache del browser.
 Poi tocca la campanella (pannello Notifiche) e scegli telefoni, altoparlanti e persone. Fino ad allora vale il predefinito del JSON.
 Non rieseguire lo script "carica elenco iniziale" se hai già modificato elenco o impostazioni dalla card.
+
+## Aggiornare dalla 0.4 alla 0.5
+
+Cambia solo la card: helper, script e automazioni restano uguali.
+
+- Con il Marketplace: compare l'aggiornamento della card, premi **Aggiorna** e ricarica il browser con la cache svuotata
+- A mano: sostituisci `/config/www/smart-medicine-card.js`, cambia l'URL della risorsa in `...js?v=0.5.0` e svuota la cache del browser
