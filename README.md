@@ -8,9 +8,9 @@ Tema scuro pensato per le dashboard di Home Assistant. Nessuna dipendenza, un so
 
 ## Cosa fa
 
-- **Ingranaggio in alto a destra** con due schede, tutto in grafica e senza YAML:
-  - *Medicine*: aggiungi, cambia orario/giorni/dose/icona, elimina. Le modifiche restano nei giorni successivi (anche dopo un riavvio)
-  - *Notifiche*: scegli da elenco i telefoni e gli altoparlanti Alexa che ricevono l'avviso e le persone che contano come "a casa"; annuncio vocale on/off, "solo se sono a casa", ogni quanti minuti ripetere
+- **Ingranaggio e campanella in alto a destra** aprono due pannelli separati, tutto in grafica e senza YAML:
+  - *Medicine* (ingranaggio): aggiungi, cambia orario/giorni/dose/icona, elimina. Le modifiche restano nei giorni successivi (anche dopo un riavvio)
+  - *Notifiche* (campanella): scegli da elenco i telefoni e gli altoparlanti Alexa che ricevono l'avviso e le persone che contano come "a casa"; annuncio vocale on/off, "solo se sono a casa", ogni quanti minuti ripetere
 - Mostra solo le medicine previste **oggi**, ordinate per orario, con barra di avanzamento
 - Tasti ✓ Presa e ✗ Dimenticata; toccando lo stato si annulla
 - Evidenzia le medicine in ritardo

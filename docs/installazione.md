@@ -79,5 +79,5 @@ Le automazioni non cambiano. Servono solo:
 
 Come per la 0.3: sostituisci `medicine_package.yaml` e `smart-medicine-card.js`, cambia l'URL della risorsa in
 `...js?v=0.4.0`, ricarica *Input text*, *Input boolean*, *Input select* e *Script* (o riavvia) e svuota la cache del browser.
-Poi apri l'ingranaggio → Notifiche e scegli telefoni, altoparlanti e persone. Fino ad allora vale il predefinito del JSON.
+Poi tocca la campanella (pannello Notifiche) e scegli telefoni, altoparlanti e persone. Fino ad allora vale il predefinito del JSON.
 Non rieseguire lo script "carica elenco iniziale" se hai già modificato elenco o impostazioni dalla card.

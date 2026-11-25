@@ -73,12 +73,19 @@ ha-card {
 .badge.warn { background: rgba(255,183,3,0.16); color: var(--smc-warn, #ffb703); }
 .badge.good { background: rgba(123,216,143,0.16); color: var(--smc-good, #7bd88f); }
 .badge.idle { background: rgba(255,255,255,0.08); color: var(--smc-muted, #b8b3cc); }
-.tools { display: flex; flex-direction: column; gap: 8px; }
+.tools { display: flex; flex-direction: row; align-items: center; gap: 6px; align-self: flex-start; }
 .round {
-  width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  width: 34px; height: 34px; border-radius: 9px; cursor: pointer; box-sizing: border-box;
   border: 0.5px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
   color: var(--smc-muted, #b8b3cc); display: flex; align-items: center; justify-content: center;
+  transition: background .15s, color .15s, border-color .15s, transform .15s, box-shadow .15s;
 }
+@media (hover: hover) {
+  .round:hover { background: rgba(255,255,255,0.12); color: var(--smc-text, #f5f3ff); border-color: rgba(255,255,255,0.3); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.3); }
+  .round.on:hover { background: rgba(123,216,143,0.28); color: var(--smc-good, #7bd88f); border-color: var(--smc-good, #7bd88f); }
+}
+.round:active { transform: scale(0.94); box-shadow: none; }
+.round:focus-visible { outline: 2px solid var(--smc-good, #7bd88f); outline-offset: 2px; }
 .round.on { background: rgba(123,216,143,0.18); color: var(--smc-good, #7bd88f); border-color: var(--smc-good, #7bd88f); }
 .prog { margin-top: 14px; }
 .prog-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--smc-muted, #b8b3cc); margin-bottom: 6px; }
@@ -115,9 +122,6 @@ ha-card {
 .dchip.on, .ibtn.on { background: rgba(123,216,143,0.18); color: var(--smc-good, #7bd88f); border-color: var(--smc-good, #7bd88f); }
 .ferr { color: var(--smc-bad, #ff8fa3); font-size: 12px; }
 .fbtns { display: flex; gap: 8px; }
-.tabs { display: flex; gap: 6px; margin-top: 12px; }
-.tab { flex: 1; padding: 8px; border-radius: 10px; border: 0.5px solid rgba(255,255,255,0.14); background: transparent; color: var(--smc-muted, #b8b3cc); font-family: inherit; font-size: 13px; cursor: pointer; }
-.tab[aria-selected="true"] { background: rgba(123,216,143,0.16); color: var(--smc-good, #7bd88f); border-color: var(--smc-good, #7bd88f); }
 .srow { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.04); margin-top: 8px; }
 .srow.col { flex-direction: column; align-items: stretch; gap: 8px; }
 .stext { flex: 1; min-width: 0; }
@@ -406,9 +410,17 @@ class SmartMedicineCard extends HTMLElement {
         return b && this._fire(b.tap_action);
       }
       case 'edit':
-        this._edit = !this._edit; this._confirmDel = null; this._msg = '';
+        // Ingranaggio: apre la scheda Medicine; se e' gia' aperta la chiude, se sei su Notifiche ci passa.
+        if (this._edit && this._tab === 'notif' && this._settingDefs().length) this._tab = 'med';
+        else { this._edit = !this._edit; this._tab = 'med'; }
+        this._confirmDel = null; this._msg = '';
         this._sig = ''; return this._update();
-      case 'tab': this._tab = el.dataset.tab; this._confirmDel = null; this._msg = ''; this._sig = ''; return this._update();
+      case 'notif':
+        // Campanella: apre la scheda Notifiche; se e' gia' aperta chiude il pannello.
+        if (this._edit && this._tab === 'notif') this._edit = false;
+        else { this._edit = true; this._tab = 'notif'; }
+        this._confirmDel = null; this._msg = '';
+        this._sig = ''; return this._update();
       case 'pick': {
         const e = el.dataset.e, v = el.dataset.v;
         const cur = this._parseList(this._st(e));
@@ -465,7 +477,9 @@ class SmartMedicineCard extends HTMLElement {
     const pend = items.filter((x) => x.status === 'p').length;
 
     const tools = [];
-    if (c.slots) tools.push(`<div class="round ${edit ? 'on' : ''}" role="button" tabindex="0" data-act="edit" aria-label="${edit ? 'Chiudi impostazioni' : 'Impostazioni'}"><ha-icon icon="${edit ? 'mdi:check' : 'mdi:cog-outline'}"></ha-icon></div>`);
+    const onNotif = edit && this._tab === 'notif', onMed = edit && !onNotif;
+    if (c.slots) tools.push(`<div class="round ${onMed ? 'on' : ''}" role="button" tabindex="0" data-act="edit" aria-label="${onMed ? 'Chiudi impostazioni' : 'Impostazioni'}"><ha-icon icon="${onMed ? 'mdi:check' : 'mdi:cog-outline'}"></ha-icon></div>`);
+    if (c.slots && this._settingDefs().length) tools.push(`<div class="round ${onNotif ? 'on' : ''}" role="button" tabindex="0" data-act="notif" aria-label="${onNotif ? 'Chiudi notifiche' : 'Notifiche'}"><ha-icon icon="${onNotif ? 'mdi:check' : 'mdi:bell-outline'}"></ha-icon></div>`);
     if (c.stats_action) tools.push('<div class="round" role="button" tabindex="0" data-act="stats" aria-label="Statistiche"><ha-icon icon="mdi:chart-bar"></ha-icon></div>');
     if (c.settings_action) tools.push('<div class="round" role="button" tabindex="0" data-act="settings" aria-label="Altre impostazioni"><ha-icon icon="mdi:tune"></ha-icon></div>');
     $('tools').innerHTML = tools.join('');
@@ -491,7 +505,8 @@ class SmartMedicineCard extends HTMLElement {
     }
     const hasNotif = this._settingDefs().length > 0;
     const showNotif = edit && this._tab === 'notif' && hasNotif;
-    $('rows').innerHTML = (edit && hasNotif ? this._tabsHtml() : '') + (showNotif ? this._notifHtml() : rowsHtml);
+    // Pannelli separati: l'ingranaggio mostra solo Medicine, la campanella solo Notifiche.
+    $('rows').innerHTML = showNotif ? this._notifHtml() : rowsHtml;
 
     const used = items.filter((x) => x.m._slot).length;
     $('editfoot').innerHTML = edit && c.slots && !showNotif
@@ -503,10 +518,6 @@ class SmartMedicineCard extends HTMLElement {
     if (foot) foot.style.display = edit ? 'none' : '';
   }
 
-  _tabsHtml() {
-    const t = (id, label) => `<button class="tab" role="tab" data-act="tab" data-tab="${id}" aria-selected="${this._tab === id}">${label}</button>`;
-    return `<div class="tabs" role="tablist">${t('med', 'Medicine')}${t('notif', 'Notifiche')}</div>`;
-  }
 
   _notifHtml() {
     const rows = this._settingDefs().map((d) => {
