@@ -1,5 +1,8 @@
 # Changelog
 
+## Non rilasciato
+- Seconda icona (campanella) accanto all'ingranaggio: apre direttamente la scheda Notifiche del pannello Impostazioni. L'ingranaggio apre la scheda Medicine. La campanella compare solo se gli helper delle notifiche esistono.
+
 ## 0.4.0
 - Dalla card si scelgono i telefoni, gli altoparlanti Alexa e le persone (presenza) da elenchi rilevati in Home Assistant.
 - Più destinatari: la notifica può arrivare a più telefoni e a più altoparlanti.

@@ -105,3 +105,18 @@ r6.querySelector('[data-e="input_text.med_notify_telefoni"][data-v="mobile_app_m
 r6.querySelector('[data-e="input_text.med_notify_speaker"][data-v="alexa_media_echo_dot_studio"]').click();
 r6.querySelector('[data-e="input_text.med_notify_persone"][data-v="person.vecchia"]').click();
 console.log('24 chiamate:', JSON.stringify(calls6));
+
+// ---- 25+: icona Notifiche accanto all'ingranaggio ----
+const el7 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el7);
+el7.setConfig({ slots: 3 }); el7.hass = hass3;
+const r7 = el7.shadowRoot;
+console.log('25 icone:', r7.querySelectorAll('#tools .round').length);
+r7.querySelector('[data-act="notif"]').click();
+console.log('26 campanella apre Notifiche:', !!r7.querySelector('.srow'), '| tab attiva:', r7.querySelector('.tab[aria-selected="true"]').textContent);
+r7.querySelector('[data-act="edit"]').click();
+console.log('27 ingranaggio torna a Medicine:', r7.querySelectorAll('.row').length, 'righe');
+r7.querySelector('[data-act="notif"]').click(); r7.querySelector('[data-act="notif"]').click();
+console.log('28 campanella richiude:', !r7.querySelector('.tabs'));
+const el8 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el8);
+el8.setConfig({ slots: 3 }); el8.hass = hass;
+console.log('29 senza helper notifiche, niente campanella:', !el8.shadowRoot.querySelector('[data-act="notif"]'));
