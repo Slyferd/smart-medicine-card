@@ -10,6 +10,12 @@ e notifica sul telefono che si ripete finché non rispondi.
 
 Tema scuro pensato per le dashboard di Home Assistant. Nessuna dipendenza, un solo file JavaScript.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Slyferd/smart-medicine-card/main/docs/images/card.png" alt="Smart Medicine Card: elenco delle medicine di oggi con orari, stato e tasti Presa / Dimenticata" width="420">
+  &nbsp;
+  <img src="https://raw.githubusercontent.com/Slyferd/smart-medicine-card/main/docs/images/modifica-medicina.png" alt="Pannello Medicine: modifica di nome, dose, orario, giorni e icona dalla card" width="420">
+</p>
+
 ## Cosa fa
 
 - **Ingranaggio e campanella in alto a destra** aprono due pannelli separati, tutto in grafica e senza YAML:
