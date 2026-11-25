@@ -406,7 +406,16 @@ class SmartMedicineCard extends HTMLElement {
         return b && this._fire(b.tap_action);
       }
       case 'edit':
-        this._edit = !this._edit; this._confirmDel = null; this._msg = '';
+        // Ingranaggio: apre la scheda Medicine; se e' gia' aperta la chiude, se sei su Notifiche ci passa.
+        if (this._edit && this._tab === 'notif' && this._settingDefs().length) this._tab = 'med';
+        else { this._edit = !this._edit; this._tab = 'med'; }
+        this._confirmDel = null; this._msg = '';
+        this._sig = ''; return this._update();
+      case 'notif':
+        // Campanella: apre la scheda Notifiche; se e' gia' aperta chiude il pannello.
+        if (this._edit && this._tab === 'notif') this._edit = false;
+        else { this._edit = true; this._tab = 'notif'; }
+        this._confirmDel = null; this._msg = '';
         this._sig = ''; return this._update();
       case 'tab': this._tab = el.dataset.tab; this._confirmDel = null; this._msg = ''; this._sig = ''; return this._update();
       case 'pick': {
@@ -465,7 +474,9 @@ class SmartMedicineCard extends HTMLElement {
     const pend = items.filter((x) => x.status === 'p').length;
 
     const tools = [];
-    if (c.slots) tools.push(`<div class="round ${edit ? 'on' : ''}" role="button" tabindex="0" data-act="edit" aria-label="${edit ? 'Chiudi impostazioni' : 'Impostazioni'}"><ha-icon icon="${edit ? 'mdi:check' : 'mdi:cog-outline'}"></ha-icon></div>`);
+    const onNotif = edit && this._tab === 'notif', onMed = edit && !onNotif;
+    if (c.slots) tools.push(`<div class="round ${onMed ? 'on' : ''}" role="button" tabindex="0" data-act="edit" aria-label="${onMed ? 'Chiudi impostazioni' : 'Impostazioni'}"><ha-icon icon="${onMed ? 'mdi:check' : 'mdi:cog-outline'}"></ha-icon></div>`);
+    if (c.slots && this._settingDefs().length) tools.push(`<div class="round ${onNotif ? 'on' : ''}" role="button" tabindex="0" data-act="notif" aria-label="${onNotif ? 'Chiudi notifiche' : 'Notifiche'}"><ha-icon icon="${onNotif ? 'mdi:check' : 'mdi:bell-outline'}"></ha-icon></div>`);
     if (c.stats_action) tools.push('<div class="round" role="button" tabindex="0" data-act="stats" aria-label="Statistiche"><ha-icon icon="mdi:chart-bar"></ha-icon></div>');
     if (c.settings_action) tools.push('<div class="round" role="button" tabindex="0" data-act="settings" aria-label="Altre impostazioni"><ha-icon icon="mdi:tune"></ha-icon></div>');
     $('tools').innerHTML = tools.join('');
