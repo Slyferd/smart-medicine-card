@@ -15,11 +15,11 @@ Per ogni medicina iniziale: `name` e `time` (`HH:MM`) obbligatori; facoltativi `
 (`mon tue wed thu fri sat sun`, se omesso ogni giorno) e `icon` (`mdi:...`).
 
 Dopo il caricamento iniziale, aggiunte, modifiche ed eliminazioni si fanno **dalla card**
-(ingranaggio in alto a destra → scheda Medicine). Il JSON non serve più, salvo per rigenerare i file.
+(ingranaggio in alto a destra → pannello Medicine). Il JSON non serve più, salvo per rigenerare i file.
 
-## Pannello Impostazioni (ingranaggio)
+## Pannello Notifiche (campanella)
 
-Scheda **Notifiche**: tutto si sceglie dalla card, i valori sono salvati in helper che sopravvivono ai riavvii.
+La campanella in alto a destra, accanto all'ingranaggio, apre il pannello **Notifiche**: tutto si sceglie dalla card, i valori sono salvati in helper che sopravvivono ai riavvii.
 
 | Impostazione | Helper | Note |
 |---|---|---|
