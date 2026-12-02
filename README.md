@@ -83,12 +83,6 @@ una nuova regola di ricorrenza in `_items()` e nel template di `auto_promemoria(
 È un promemoria domestico, non un dispositivo medico. Una notifica può non arrivare
 (telefono spento, rete assente): per terapie importanti non affidarti solo a questo sistema.
 
-## Ispirazione
-
-Lo stile grafico (disegno a sinistra, badge di stato, barra di avanzamento, icone in alto a destra)
-si ispira alle card di [Simonz82/smart-home-cards](https://github.com/Simonz82/smart-home-cards).
-Il codice è scritto da zero.
-
 ## Licenza
 
 MIT
