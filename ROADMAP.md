@@ -4,7 +4,7 @@ Segna con [x] quando fatta. Aggiungi qui ogni nuova idea: è il posto unico da c
 
 ## Prossimi passi
 - [x] Editor visuale della card (getConfigElement) per non scrivere YAML (0.6.0)
-- [x] Pannelli in popup con Browser Mod (0.6.0)
+- [x] Pannelli in popup con Browser Mod, ora necessario (0.6.0)
 - [ ] Popup Statistiche: prese / dimenticate nell'ultimo mese per medicina
 - [x] Modifica orario, giorni, aggiunta ed eliminazione dalla card (0.2.0)
 - [ ] Tema chiaro automatico (oggi solo scuro)

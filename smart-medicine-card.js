@@ -1,16 +1,16 @@
 /*!
  * Smart Medicine Card v0.6.0
  * Card Lovelace per Home Assistant: promemoria e tracciamento medicine.
- * Licenza MIT. Nessuna dipendenza esterna.
+ * Licenza MIT. Richiede Browser Mod per i pannelli Medicine e Notifiche (popup).
  *
- * INGRANAGGIO (modalita' "slots"): apre il pannello Impostazioni con due schede:
- *   - Medicine : aggiungi / modifica orario, giorni, dose, icona / elimina
- *   - Notifiche: telefoni e altoparlanti Alexa che ricevono l'avviso (scelti da elenco),
+ * INGRANAGGIO E CAMPANELLA (modalita' "slots") aprono due pannelli in un popup:
+ *   - Medicine (ingranaggio): aggiungi / modifica orario, giorni, dose, icona / elimina
+ *   - Notifiche (campanella): telefoni e altoparlanti Alexa che ricevono l'avviso (scelti da elenco),
  *                persone che contano come "a casa", Alexa on/off, ogni quanti minuti ripetere
  *
- * BROWSER MOD (facoltativo): se e' installato, ingranaggio e campanella aprono un popup
- *   (browser_mod.popup) con dentro questa stessa card in modalita' "panel": solo il pannello.
- *   Senza Browser Mod, o con browser_mod: false, il pannello si apre dentro la card.
+ * BROWSER MOD (obbligatorio per i pannelli): il popup e' browser_mod.popup con dentro questa
+ *   stessa card in modalita' "panel" (config panel: 'med' | 'notif'), che mostra solo il pannello.
+ *   Senza Browser Mod la card mostra un avviso al posto dei pannelli.
  *
  * EDITOR VISUALE: getConfigElement() -> <smart-medicine-card-editor> (sezione 5), basato su ha-form.
  *
@@ -55,7 +55,9 @@ const SETTINGS = [
 ];
 const pretty = (t) => { const x = String(t).replace(/_/g, ' ').trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
 /* Valori predefiniti della configurazione: l'editor visuale non li scrive nello YAML. */
-const DEFAULTS = { name: 'Medicine', slot_prefix: 'med_slot_', settings_prefix: 'med_', browser_mod: true };
+const DEFAULTS = { name: 'Medicine', slot_prefix: 'med_slot_', settings_prefix: 'med_' };
+const BM_URL = 'https://github.com/thomasloven/hass-browser_mod';
+const hasBrowserMod = (hass) => !!(hass && hass.services && hass.services.browser_mod);
 const ICONS = ['mdi:pill', 'mdi:heart-pulse', 'mdi:white-balance-sunny', 'mdi:weather-night',
   'mdi:needle', 'mdi:water'];
 
@@ -100,6 +102,11 @@ ha-card {
 .track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
 .fill { height: 100%; border-radius: 999px; background: var(--smc-good, #7bd88f); width: 0; transition: width .3s; }
 .panel .head, .panel .prog { display: none; }
+.bm { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4;
+  background: rgba(255,183,3,0.12); color: var(--smc-warn, #ffb703); }
+.bm a { color: inherit; font-weight: 500; }
+.bm.flash { animation: smc-flash .6s; }
+@keyframes smc-flash { 50% { background: rgba(255,183,3,0.3); } }
 ha-card.panel { border: 0; }
 .row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.04); margin-top: 8px; border-left: 3px solid var(--c); }
 .row.done { opacity: .75; }
@@ -162,11 +169,11 @@ class SmartMedicineCard extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
     this._sig = '';
-    this._edit = false;       // modalita' modifica elenco
+    this._edit = false;       // pannello aperto: vale solo per la card dentro il popup (panel)
     this._form = null;        // modulo aperto (nuova / modifica)
     this._confirmDel = null;  // slot in attesa di conferma eliminazione
     this._msg = '';
-    this._tab = 'med';        // scheda del pannello Impostazioni: 'med' | 'notif'
+    this._tab = 'med';        // pannello mostrato nel popup: 'med' | 'notif'
     this._meds = [];
   }
 
@@ -194,7 +201,8 @@ class SmartMedicineCard extends HTMLElement {
     this._sig = '';
     this._form = null;
     // Modalita' "panel" (dentro il popup di Browser Mod): mostra solo il pannello richiesto.
-    if (config.panel) { this._edit = true; this._tab = config.panel === 'notif' ? 'notif' : 'med'; }
+    this._edit = !!config.panel;
+    this._tab = config.panel === 'notif' ? 'notif' : 'med';
     this._build();
     if (this._hass) this._update();
   }
@@ -374,17 +382,11 @@ class SmartMedicineCard extends HTMLElement {
     this._confirmDel = null; this._sig = ''; this._update();
   }
 
-  /* Browser Mod e' usabile? Mai dentro un popup (niente popup nel popup). */
-  _usePopup() {
-    const c = this._config;
-    return !c.panel && c.browser_mod !== false && !!(this._hass && this._hass.services && this._hass.services.browser_mod);
-  }
-
   /* Apre il pannello in un popup sul solo browser in uso: Browser Mod ascolta l'evento ll-custom,
      lo stesso che Home Assistant genera per un'azione fire-dom-event. */
   _popup(tab) {
     const c = Object.assign({}, this._config, { type: 'custom:smart-medicine-card', panel: tab });
-    ['buttons', 'stats_action', 'settings_action', 'browser_mod'].forEach((k) => delete c[k]);
+    ['buttons', 'stats_action', 'settings_action'].forEach((k) => delete c[k]);
     this.dispatchEvent(new CustomEvent('ll-custom', {
       bubbles: true, composed: true,
       detail: { browser_mod: { service: 'browser_mod.popup',
@@ -444,20 +446,14 @@ class SmartMedicineCard extends HTMLElement {
         const b = (this._config.buttons || [])[Number(el.dataset.b)];
         return b && this._fire(b.tap_action);
       }
-      case 'edit':
-        if (this._usePopup()) return this._popup('med');
-        // Ingranaggio: apre la scheda Medicine; se e' gia' aperta la chiude, se sei su Notifiche ci passa.
-        if (this._edit && this._tab === 'notif' && this._settingDefs().length) this._tab = 'med';
-        else { this._edit = !this._edit; this._tab = 'med'; }
-        this._confirmDel = null; this._msg = '';
-        this._sig = ''; return this._update();
-      case 'notif':
-        if (this._usePopup()) return this._popup('notif');
-        // Campanella: apre la scheda Notifiche; se e' gia' aperta chiude il pannello.
-        if (this._edit && this._tab === 'notif') this._edit = false;
-        else { this._edit = true; this._tab = 'notif'; }
-        this._confirmDel = null; this._msg = '';
-        this._sig = ''; return this._update();
+      case 'edit':   // ingranaggio: popup Medicine
+      case 'notif': { // campanella: popup Notifiche
+        if (hasBrowserMod(this._hass)) return this._popup(act === 'notif' ? 'notif' : 'med');
+        // Senza Browser Mod: fa lampeggiare l'avviso gia' visibile nella card.
+        const bm = this.shadowRoot.getElementById('bm-warn');
+        if (bm) { bm.classList.remove('flash'); void bm.offsetWidth; bm.classList.add('flash'); }
+        return;
+      }
       case 'pick': {
         const e = el.dataset.e, v = el.dataset.v;
         const cur = this._parseList(this._st(e));
@@ -494,7 +490,7 @@ class SmartMedicineCard extends HTMLElement {
     if (this._form) return; // non ridisegnare mentre si compila il modulo
     const items = this._items(this._edit);
     const now = new Date();
-    const sig = JSON.stringify([now.toDateString(), this._edit, this._tab, this._confirmDel, this._msg,
+    const sig = JSON.stringify([now.toDateString(), this._edit, this._tab, this._confirmDel, this._msg, hasBrowserMod(this._hass),
       this._edit ? this._settingDefs().map((d) => this._st(d.entity)) : null,
       items.map((x) => [x.i, x.status, x.time, x.late, x.m.name, x.m.dose, x.m.icon, (x.m.days || []).join('')])]);
     if (sig === this._sig) return;
@@ -514,9 +510,8 @@ class SmartMedicineCard extends HTMLElement {
     const pend = items.filter((x) => x.status === 'p').length;
 
     const tools = [];
-    const onNotif = edit && this._tab === 'notif', onMed = edit && !onNotif;
-    if (c.slots) tools.push(`<div class="round ${onMed ? 'on' : ''}" role="button" tabindex="0" data-act="edit" aria-label="${onMed ? 'Chiudi impostazioni' : 'Impostazioni'}"><ha-icon icon="${onMed ? 'mdi:check' : 'mdi:cog-outline'}"></ha-icon></div>`);
-    if (c.slots && this._settingDefs().length) tools.push(`<div class="round ${onNotif ? 'on' : ''}" role="button" tabindex="0" data-act="notif" aria-label="${onNotif ? 'Chiudi notifiche' : 'Notifiche'}"><ha-icon icon="${onNotif ? 'mdi:check' : 'mdi:bell-outline'}"></ha-icon></div>`);
+    if (c.slots) tools.push('<div class="round" role="button" tabindex="0" data-act="edit" aria-label="Medicine"><ha-icon icon="mdi:cog-outline"></ha-icon></div>');
+    if (c.slots && this._settingDefs().length) tools.push('<div class="round" role="button" tabindex="0" data-act="notif" aria-label="Notifiche"><ha-icon icon="mdi:bell-outline"></ha-icon></div>');
     if (c.stats_action) tools.push('<div class="round" role="button" tabindex="0" data-act="stats" aria-label="Statistiche"><ha-icon icon="mdi:chart-bar"></ha-icon></div>');
     if (c.settings_action) tools.push('<div class="round" role="button" tabindex="0" data-act="settings" aria-label="Altre impostazioni"><ha-icon icon="mdi:tune"></ha-icon></div>');
     $('tools').innerHTML = tools.join('');
@@ -536,13 +531,14 @@ class SmartMedicineCard extends HTMLElement {
     if (!items.length) {
       rowsHtml = `<div class="empty">${this._meds.length || !c.slots
         ? 'Nessuna medicina in programma per oggi.'
-        : 'Nessuna medicina. Tocca l\'ingranaggio per aggiungerne una.'}</div>`;
+        : (c.panel ? 'Nessuna medicina. Usa "Aggiungi medicina" qui sotto.'
+          : 'Nessuna medicina. Tocca l\'ingranaggio per aggiungerne una.')}</div>`;
     } else {
       rowsHtml = items.map((x) => this._rowHtml(x, edit)).join('');
     }
-    const hasNotif = this._settingDefs().length > 0;
-    const showNotif = edit && this._tab === 'notif' && (hasNotif || !!c.panel);
-    // Pannelli separati: l'ingranaggio mostra solo Medicine, la campanella solo Notifiche.
+    // Senza Browser Mod i pannelli non si aprono: l'avviso resta in cima all'elenco.
+    if (!c.panel && c.slots && this._hass && !hasBrowserMod(this._hass)) rowsHtml = this._bmWarnHtml() + rowsHtml;
+    const showNotif = edit && this._tab === 'notif';
     $('rows').innerHTML = showNotif ? this._notifHtml() : rowsHtml;
 
     const used = items.filter((x) => x.m._slot).length;
@@ -555,6 +551,13 @@ class SmartMedicineCard extends HTMLElement {
     if (foot) foot.style.display = edit ? 'none' : '';
   }
 
+
+  /* Avviso mostrato nella card quando Browser Mod manca. */
+  _bmWarnHtml() {
+    return `<div class="bm" id="bm-warn" role="alert">Per aggiungere o modificare le medicine e scegliere le notifiche
+      serve <b>Browser Mod</b>. <a href="${BM_URL}" target="_blank" rel="noopener">Installa Browser Mod</a>
+      dal Marketplace, poi ricarica la pagina.</div>`;
+  }
 
   _notifHtml() {
     const rows = this._settingDefs().map((d) => {
@@ -660,7 +663,6 @@ function countSlots(hass, prefix) {
 const EDITOR_SCHEMA = [
   { name: 'name', selector: { text: {} } },
   { name: 'slots', selector: { number: { min: 1, max: 99, mode: 'box' } } },
-  { name: 'browser_mod', selector: { boolean: {} } },
   { name: 'stats_action', selector: { ui_action: {} } },
   { name: 'settings_action', selector: { ui_action: {} } },
   { name: 'avanzate', type: 'expandable', flatten: true, title: 'Avanzate (nomi degli helper)', schema: [
@@ -671,7 +673,6 @@ const EDITOR_SCHEMA = [
 const EDITOR_LABELS = {
   name: 'Titolo',
   slots: 'Posti per le medicine (slots)',
-  browser_mod: 'Apri ingranaggio e campanella in un popup (Browser Mod)',
   stats_action: 'Icona statistiche: azione',
   settings_action: 'Icona impostazioni extra: azione',
   slot_prefix: 'Prefisso degli slot (default med_slot_)',
@@ -679,7 +680,6 @@ const EDITOR_LABELS = {
 };
 const EDITOR_HELPERS = {
   slots: 'Deve corrispondere agli helper creati dal generatore',
-  browser_mod: 'Senza Browser Mod i pannelli si aprono dentro la card',
   stats_action: "Lascia vuoto per nascondere l'icona",
   settings_action: "Lascia vuoto per nascondere l'icona",
 };
@@ -742,7 +742,7 @@ class SmartMedicineCardEditor extends HTMLElement {
     if (!box || !this._hass) return;
     const c = Object.assign({}, DEFAULTS, this._config);
     const found = countSlots(this._hass, c.slot_prefix);
-    const hasBM = !!(this._hass.services && this._hass.services.browser_mod);
+    const hasBM = hasBrowserMod(this._hass);
     const lines = [];
     let warn = false;
     if (!found) {
@@ -754,9 +754,11 @@ class SmartMedicineCardEditor extends HTMLElement {
     } else {
       lines.push(`Trovati <b>${found}</b> posti negli helper.`);
     }
-    if (!hasBM) lines.push('Browser Mod non è installato: i pannelli si aprono dentro la card.');
-    else if (c.browser_mod === false) lines.push('Browser Mod è installato ma disattivato: i pannelli si aprono dentro la card.');
-    else lines.push('Browser Mod è installato: ingranaggio e campanella aprono un popup.');
+    if (hasBM) lines.push('Browser Mod è installato: ingranaggio e campanella aprono i pannelli in un popup.');
+    else {
+      warn = true;
+      lines.push(`<b>Browser Mod non è installato</b>: serve per aprire i pannelli Medicine e Notifiche. <a href="${BM_URL}" target="_blank" rel="noopener">Installalo</a> dal Marketplace.`);
+    }
     box.className = `info ${warn ? 'warn' : ''}`;
     box.innerHTML = lines.map((l) => `<p>${l}</p>`).join('');
   }

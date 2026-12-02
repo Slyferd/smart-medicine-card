@@ -8,7 +8,12 @@ Card Lovelace per Home Assistant che tiene traccia delle medicine di ogni giorno
 elenco di oggi con orari, barra di avanzamento, tasti **Presa** / **Dimenticata**
 e notifica sul telefono che si ripete finché non rispondi.
 
-Tema scuro pensato per le dashboard di Home Assistant. Nessuna dipendenza, un solo file JavaScript.
+Tema scuro pensato per le dashboard di Home Assistant. Un solo file JavaScript.
+
+> [!IMPORTANT]
+> **Serve [Browser Mod](https://github.com/thomasloven/hass-browser_mod)** (dal Marketplace / HACS). L'ingranaggio e la campanella aprono i pannelli
+> Medicine e Notifiche in un popup di Browser Mod: senza, la card mostra l'elenco di oggi e i tasti
+> Presa / Dimenticata, ma non permette di aggiungere o modificare le medicine.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Slyferd/smart-medicine-card/main/docs/images/card.png" alt="Smart Medicine Card: elenco delle medicine di oggi con orari, stato e tasti Presa / Dimenticata" width="420">
@@ -18,10 +23,9 @@ Tema scuro pensato per le dashboard di Home Assistant. Nessuna dipendenza, un so
 
 ## Cosa fa
 
-- **Ingranaggio e campanella in alto a destra** aprono due pannelli separati, tutto in grafica e senza YAML:
+- **Ingranaggio e campanella in alto a destra** aprono due pannelli in un popup (Browser Mod), tutto in grafica e senza YAML:
   - *Medicine* (ingranaggio): aggiungi, cambia orario/giorni/dose/icona, elimina. Le modifiche restano nei giorni successivi (anche dopo un riavvio)
   - *Notifiche* (campanella): scegli da elenco i telefoni e gli altoparlanti Alexa che ricevono l'avviso e le persone che contano come "a casa"; annuncio vocale on/off, "solo se sono a casa", ogni quanti minuti ripetere
-- Con [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installato, i due pannelli si aprono in un **popup**
 - **Editor visuale**: la card si configura dall'interfaccia di Home Assistant, senza YAML
 - Mostra solo le medicine previste **oggi**, ordinate per orario, con barra di avanzamento
 - Tasti ✓ Presa e ✗ Dimenticata; toccando lo stato si annulla
@@ -32,6 +36,9 @@ Tema scuro pensato per le dashboard di Home Assistant. Nessuna dipendenza, un so
 - `tools/genera_package.py` crea helper, script, automazioni e card da **un solo file JSON**
 
 ## Installazione
+
+Prima installa **[Browser Mod](https://github.com/thomasloven/hass-browser_mod)**: Marketplace → cerca *Browser Mod* → Download, poi
+Impostazioni → Dispositivi e servizi → **Aggiungi integrazione** → *Browser Mod*, e ricarica il browser.
 
 ### Con un clic (Home Assistant 2026.11 o successivo)
 

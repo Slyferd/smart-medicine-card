@@ -1,5 +1,17 @@
 # Installazione
 
+## Requisito: Browser Mod
+
+La card usa [Browser Mod](https://github.com/thomasloven/hass-browser_mod) per aprire i pannelli Medicine (ingranaggio) e Notifiche (campanella)
+in un popup. Installalo prima della card:
+
+1. Marketplace (o HACS) → cerca **Browser Mod** → Download
+2. Riavvia Home Assistant
+3. Impostazioni → Dispositivi e servizi → **Aggiungi integrazione** → *Browser Mod*
+4. Ricarica il browser
+
+Senza Browser Mod la card mostra un avviso al posto dei pannelli.
+
 ## Con Marketplace / HACS (consigliato)
 
 Da Home Assistant 2026.11 HACS è integrato nel **Marketplace** (Impostazioni → Marketplace).
@@ -94,3 +106,11 @@ Cambia solo la card: helper, script e automazioni restano uguali.
 
 - Con il Marketplace: compare l'aggiornamento della card, premi **Aggiorna** e ricarica il browser con la cache svuotata
 - A mano: sostituisci `/config/www/smart-medicine-card.js`, cambia l'URL della risorsa in `...js?v=0.5.0` e svuota la cache del browser
+
+## Aggiornare dalla 0.5 alla 0.6
+
+Cambia solo la card: helper, script e automazioni restano uguali.
+
+1. Installa [Browser Mod](https://github.com/thomasloven/hass-browser_mod) se non lo hai già (vedi *Requisito: Browser Mod* sopra): da questa versione i pannelli si aprono solo nel suo popup
+2. Aggiorna la card dal Marketplace e ricarica il browser con la cache svuotata (Ctrl+F5)
+3. Facoltativo: apri la card in modifica, ora c'è l'editor visuale
