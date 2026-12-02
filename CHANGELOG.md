@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+- **Editor visuale**: la card si configura dall'interfaccia di Home Assistant (titolo, posti, Browser Mod, azioni delle icone), senza scrivere YAML. Indica quanti posti ha trovato negli helper e avvisa se non corrispondono.
+- Aggiungendo la card dal selettore, il numero di posti viene letto dagli helper già creati.
+- **Browser Mod**: se è installato, ingranaggio e campanella aprono il pannello in un popup invece di allungare la card. Si disattiva con `browser_mod: false`. Senza Browser Mod nulla cambia.
+
 ## 0.5.0
 - Seconda icona (campanella) accanto all'ingranaggio: apre il pannello Notifiche. L'ingranaggio apre il pannello Medicine. La campanella compare solo se gli helper delle notifiche esistono.
 - I due pannelli sono separati: niente più barra delle schede Medicine / Notifiche, ogni icona apre solo il suo.

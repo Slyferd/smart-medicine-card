@@ -1,5 +1,5 @@
 /*!
- * Smart Medicine Card v0.5.0
+ * Smart Medicine Card v0.6.0
  * Card Lovelace per Home Assistant: promemoria e tracciamento medicine.
  * Licenza MIT. Nessuna dipendenza esterna.
  *
@@ -7,6 +7,12 @@
  *   - Medicine : aggiungi / modifica orario, giorni, dose, icona / elimina
  *   - Notifiche: telefoni e altoparlanti Alexa che ricevono l'avviso (scelti da elenco),
  *                persone che contano come "a casa", Alexa on/off, ogni quanti minuti ripetere
+ *
+ * BROWSER MOD (facoltativo): se e' installato, ingranaggio e campanella aprono un popup
+ *   (browser_mod.popup) con dentro questa stessa card in modalita' "panel": solo il pannello.
+ *   Senza Browser Mod, o con browser_mod: false, il pannello si apre dentro la card.
+ *
+ * EDITOR VISUALE: getConfigElement() -> <smart-medicine-card-editor> (sezione 5), basato su ha-form.
  *
  * DUE MODALITA':
  *   - "slots": l'elenco vive in Home Assistant (input_text) e si modifica dalla card
@@ -27,7 +33,7 @@
  */
 
 /* ============================== 1. COSTANTI ============================== */
-const SMC_VERSION = '0.5.0';
+const SMC_VERSION = '0.6.0';
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
 const GIORNI_BREVI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
@@ -48,6 +54,8 @@ const SETTINGS = [
   { key: 'alexa_ripeti', domain: 'input_select', label: 'Alexa parla' },
 ];
 const pretty = (t) => { const x = String(t).replace(/_/g, ' ').trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
+/* Valori predefiniti della configurazione: l'editor visuale non li scrive nello YAML. */
+const DEFAULTS = { name: 'Medicine', slot_prefix: 'med_slot_', settings_prefix: 'med_', browser_mod: true };
 const ICONS = ['mdi:pill', 'mdi:heart-pulse', 'mdi:white-balance-sunny', 'mdi:weather-night',
   'mdi:needle', 'mdi:water'];
 
@@ -91,6 +99,8 @@ ha-card {
 .prog-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--smc-muted, #b8b3cc); margin-bottom: 6px; }
 .track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
 .fill { height: 100%; border-radius: 999px; background: var(--smc-good, #7bd88f); width: 0; transition: width .3s; }
+.panel .head, .panel .prog { display: none; }
+ha-card.panel { border: 0; }
 .row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.04); margin-top: 8px; border-left: 3px solid var(--c); }
 .row.done { opacity: .75; }
 .tile { width: 34px; height: 34px; border-radius: 10px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
@@ -160,8 +170,13 @@ class SmartMedicineCard extends HTMLElement {
     this._meds = [];
   }
 
-  static getStubConfig() {
-    return { name: 'Medicine', slots: 12 };
+  /* Card nuova dal selettore: conta i posti gia' creati dal generatore (input_text.med_slot_NN). */
+  static getStubConfig(hass) {
+    return { name: 'Medicine', slots: countSlots(hass, DEFAULTS.slot_prefix) || 12 };
+  }
+
+  static getConfigElement() {
+    return document.createElement('smart-medicine-card-editor');
   }
 
   setConfig(config) {
@@ -175,9 +190,11 @@ class SmartMedicineCard extends HTMLElement {
       if (!m.name) throw new Error(`medicines[${i}]: manca "name"`);
       if (!m.taken_entity) throw new Error(`medicines[${i}]: manca "taken_entity"`);
     });
-    this._config = Object.assign({ name: 'Medicine', slot_prefix: 'med_slot_', settings_prefix: 'med_' }, config);
+    this._config = Object.assign({}, DEFAULTS, config);
     this._sig = '';
     this._form = null;
+    // Modalita' "panel" (dentro il popup di Browser Mod): mostra solo il pannello richiesto.
+    if (config.panel) { this._edit = true; this._tab = config.panel === 'notif' ? 'notif' : 'med'; }
     this._build();
     if (this._hass) this._update();
   }
@@ -357,6 +374,24 @@ class SmartMedicineCard extends HTMLElement {
     this._confirmDel = null; this._sig = ''; this._update();
   }
 
+  /* Browser Mod e' usabile? Mai dentro un popup (niente popup nel popup). */
+  _usePopup() {
+    const c = this._config;
+    return !c.panel && c.browser_mod !== false && !!(this._hass && this._hass.services && this._hass.services.browser_mod);
+  }
+
+  /* Apre il pannello in un popup sul solo browser in uso: Browser Mod ascolta l'evento ll-custom,
+     lo stesso che Home Assistant genera per un'azione fire-dom-event. */
+  _popup(tab) {
+    const c = Object.assign({}, this._config, { type: 'custom:smart-medicine-card', panel: tab });
+    ['buttons', 'stats_action', 'settings_action', 'browser_mod'].forEach((k) => delete c[k]);
+    this.dispatchEvent(new CustomEvent('ll-custom', {
+      bubbles: true, composed: true,
+      detail: { browser_mod: { service: 'browser_mod.popup',
+        data: { title: tab === 'notif' ? 'Notifiche' : 'Medicine', content: c } } },
+    }));
+  }
+
   _fire(action) {
     if (!action) return;
     this.dispatchEvent(new CustomEvent('hass-action', {
@@ -371,7 +406,7 @@ class SmartMedicineCard extends HTMLElement {
     const foot = (c.buttons || []).map((b, i) =>
       `<button class="fbtn" data-act="btn" data-b="${i}">${b.icon ? `<ha-icon icon="${esc(b.icon)}"></ha-icon>` : ''}${esc(b.name)}</button>`).join('');
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-      <ha-card>
+      <ha-card class="${c.panel ? 'panel' : ''}">
         <div class="head">
           ${ART}
           <div class="title">
@@ -410,12 +445,14 @@ class SmartMedicineCard extends HTMLElement {
         return b && this._fire(b.tap_action);
       }
       case 'edit':
+        if (this._usePopup()) return this._popup('med');
         // Ingranaggio: apre la scheda Medicine; se e' gia' aperta la chiude, se sei su Notifiche ci passa.
         if (this._edit && this._tab === 'notif' && this._settingDefs().length) this._tab = 'med';
         else { this._edit = !this._edit; this._tab = 'med'; }
         this._confirmDel = null; this._msg = '';
         this._sig = ''; return this._update();
       case 'notif':
+        if (this._usePopup()) return this._popup('notif');
         // Campanella: apre la scheda Notifiche; se e' gia' aperta chiude il pannello.
         if (this._edit && this._tab === 'notif') this._edit = false;
         else { this._edit = true; this._tab = 'notif'; }
@@ -504,7 +541,7 @@ class SmartMedicineCard extends HTMLElement {
       rowsHtml = items.map((x) => this._rowHtml(x, edit)).join('');
     }
     const hasNotif = this._settingDefs().length > 0;
-    const showNotif = edit && this._tab === 'notif' && hasNotif;
+    const showNotif = edit && this._tab === 'notif' && (hasNotif || !!c.panel);
     // Pannelli separati: l'ingranaggio mostra solo Medicine, la campanella solo Notifiche.
     $('rows').innerHTML = showNotif ? this._notifHtml() : rowsHtml;
 
@@ -541,6 +578,7 @@ class SmartMedicineCard extends HTMLElement {
       return `<div class="srow col"><div class="mname">${esc(d.label)}</div><div class="opts" role="group" aria-label="${esc(d.label)}">${opts.map((o) =>
         `<button class="opt ${st.state === o ? 'on' : ''}" data-act="opt" data-e="${esc(d.entity)}" data-v="${esc(o)}">${esc(o)}${d.suffix || ''}</button>`).join('')}</div></div>`;
     }).join('');
+    if (!rows) return '<div class="empty">Helper delle notifiche non trovati: rigenera il package con tools/genera_package.py.</div>';
     return `${rows}<div class="note">Le scelte valgono dal prossimo promemoria.</div>`;
   }
 
@@ -607,15 +645,151 @@ class SmartMedicineCard extends HTMLElement {
   }
 }
 
-/* ============================ 5. REGISTRAZIONE =========================== */
+/* ====================== 5. EDITOR VISUALE E REGISTRAZIONE ====================== */
+/* Numero piu' alto tra gli helper input_text.<prefisso>NN presenti in Home Assistant. */
+function countSlots(hass, prefix) {
+  if (!hass || !hass.states) return 0;
+  const start = `input_text.${prefix}`;
+  return Object.keys(hass.states).reduce((n, k) => {
+    if (!k.startsWith(start)) return n;
+    const rest = k.slice(start.length);
+    return /^\d{2}$/.test(rest) ? Math.max(n, Number(rest)) : n;
+  }, 0);
+}
+
+const EDITOR_SCHEMA = [
+  { name: 'name', selector: { text: {} } },
+  { name: 'slots', selector: { number: { min: 1, max: 99, mode: 'box' } } },
+  { name: 'browser_mod', selector: { boolean: {} } },
+  { name: 'stats_action', selector: { ui_action: {} } },
+  { name: 'settings_action', selector: { ui_action: {} } },
+  { name: 'avanzate', type: 'expandable', flatten: true, title: 'Avanzate (nomi degli helper)', schema: [
+    { name: 'slot_prefix', selector: { text: {} } },
+    { name: 'settings_prefix', selector: { text: {} } },
+  ] },
+];
+const EDITOR_LABELS = {
+  name: 'Titolo',
+  slots: 'Posti per le medicine (slots)',
+  browser_mod: 'Apri ingranaggio e campanella in un popup (Browser Mod)',
+  stats_action: 'Icona statistiche: azione',
+  settings_action: 'Icona impostazioni extra: azione',
+  slot_prefix: 'Prefisso degli slot (default med_slot_)',
+  settings_prefix: 'Prefisso delle impostazioni (default med_)',
+};
+const EDITOR_HELPERS = {
+  slots: 'Deve corrispondere agli helper creati dal generatore',
+  browser_mod: 'Senza Browser Mod i pannelli si aprono dentro la card',
+  stats_action: "Lascia vuoto per nascondere l'icona",
+  settings_action: "Lascia vuoto per nascondere l'icona",
+};
+const schemaKeys = (schema) => schema.reduce((a, s) => a.concat(s.schema ? schemaKeys(s.schema) : [s.name]), []);
+
+class SmartMedicineCardEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = Object.assign({}, config);
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._render();
+  }
+
+  /* ha-form viene caricato da Home Assistant solo quando serve: se manca, lo fa caricare
+     aprendo l'editor di una card di sistema. */
+  async _loadForm() {
+    if (this._loading) return;
+    this._loading = true;
+    try {
+      const helpers = await window.loadCardHelpers();
+      const card = await helpers.createCardElement({ type: 'entities', entities: [] });
+      if (card.constructor.getConfigElement) await card.constructor.getConfigElement();
+    } catch (e) { /* senza ha-form resta l'editor del codice */ }
+    await customElements.whenDefined('ha-form');
+    this._render();
+  }
+
+  _render() {
+    if (!this._config) return;
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: 'open' });
+      this.shadowRoot.innerHTML = `<style>
+        .info { font-size: 13px; line-height: 1.45; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px;
+          background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.08); color: var(--primary-text-color); }
+        .info.warn { background: rgba(var(--rgb-warning-color, 255, 166, 0), 0.14); }
+        .info p { margin: 0; } .info p + p { margin-top: 4px; }
+        .yaml { font-size: 12px; color: var(--secondary-text-color); margin-top: 12px; }
+      </style><div id="info"></div><div id="form"></div>
+      <div class="yaml">Bottoni in fondo (<code>buttons</code>) e medicine fisse (<code>medicines</code>) si impostano dall'editor del codice.</div>`;
+    }
+    this._renderInfo();
+    if (!customElements.get('ha-form')) { this._loadForm(); return; }
+    if (!this._ha) {
+      this._ha = document.createElement('ha-form');
+      this._ha.schema = EDITOR_SCHEMA;
+      this._ha.computeLabel = (s) => EDITOR_LABELS[s.name] || s.name;
+      this._ha.computeHelper = (s) => EDITOR_HELPERS[s.name] || '';
+      this._ha.addEventListener('value-changed', (ev) => this._changed(ev));
+      this.shadowRoot.getElementById('form').appendChild(this._ha);
+    }
+    this._ha.hass = this._hass;
+    this._ha.data = Object.assign({}, DEFAULTS, this._config);
+  }
+
+  _renderInfo() {
+    const box = this.shadowRoot && this.shadowRoot.getElementById('info');
+    if (!box || !this._hass) return;
+    const c = Object.assign({}, DEFAULTS, this._config);
+    const found = countSlots(this._hass, c.slot_prefix);
+    const hasBM = !!(this._hass.services && this._hass.services.browser_mod);
+    const lines = [];
+    let warn = false;
+    if (!found) {
+      warn = true;
+      lines.push(`Nessun helper <b>input_text.${esc(c.slot_prefix)}NN</b> trovato: crea prima il package con <code>tools/genera_package.py</code>.`);
+    } else if (c.slots && c.slots > found) {
+      warn = true;
+      lines.push(`Trovati <b>${found}</b> posti negli helper, ma la card ne usa <b>${esc(c.slots)}</b>: imposta ${found} oppure rigenera il package.`);
+    } else {
+      lines.push(`Trovati <b>${found}</b> posti negli helper.`);
+    }
+    if (!hasBM) lines.push('Browser Mod non è installato: i pannelli si aprono dentro la card.');
+    else if (c.browser_mod === false) lines.push('Browser Mod è installato ma disattivato: i pannelli si aprono dentro la card.');
+    else lines.push('Browser Mod è installato: ingranaggio e campanella aprono un popup.');
+    box.className = `info ${warn ? 'warn' : ''}`;
+    box.innerHTML = lines.map((l) => `<p>${l}</p>`).join('');
+  }
+
+  /* Tiene le chiavi non gestite dal modulo (type, buttons, medicines...) e non scrive i valori predefiniti. */
+  _changed(ev) {
+    ev.stopPropagation();
+    const v = Object.assign({}, this._config);
+    schemaKeys(EDITOR_SCHEMA).forEach((k) => delete v[k]);
+    Object.assign(v, ev.detail.value);
+    if (v.slots !== undefined && v.slots !== null && v.slots !== '') v.slots = Math.max(1, Math.round(Number(v.slots)) || 1);
+    Object.keys(v).forEach((k) => {
+      if (v[k] === undefined || v[k] === null || v[k] === '' || (k !== 'name' && DEFAULTS[k] === v[k])) delete v[k];
+    });
+    this._config = v;
+    this._renderInfo();
+    this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: v }, bubbles: true, composed: true }));
+  }
+}
+
 if (!customElements.get('smart-medicine-card')) {
   customElements.define('smart-medicine-card', SmartMedicineCard);
+}
+if (!customElements.get('smart-medicine-card-editor')) {
+  customElements.define('smart-medicine-card-editor', SmartMedicineCardEditor);
 }
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'smart-medicine-card',
   name: 'Smart Medicine Card',
   description: 'Promemoria e tracciamento medicine, con elenco modificabile dalla card.',
+  preview: true,
+  documentationURL: 'https://github.com/Slyferd/smart-medicine-card',
 });
 console.info(`%c SMART-MEDICINE-CARD %c v${SMC_VERSION} `,
   'color:#15131f;background:#7bd88f;font-weight:700', 'color:#7bd88f;background:#15131f');

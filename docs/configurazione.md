@@ -51,10 +51,15 @@ per questo cambiare un orario dalla card ha effetto subito, senza rigenerare nul
 
 ## Opzioni della card
 
+Il modo più semplice è l'**editor visuale**: Modifica dashboard → Aggiungi card → *Smart Medicine Card*.
+Imposta titolo, numero di posti, Browser Mod e le azioni delle icone; in alto ti dice quanti posti ha
+trovato negli helper e se Browser Mod è installato. `buttons` e `medicines` si scrivono nell'editor del codice.
+
 ```yaml
 type: custom:smart-medicine-card
 name: Medicine
 slots: 12                 # elenco modificabile dalla card (vedi examples/card.yaml)
+browser_mod: true         # default: con Browser Mod installato i pannelli si aprono in un popup
 medicines: [...]          # facoltativo: medicine fisse da YAML, usabili insieme a slots
 stats_action: {...}       # mostra l'icona statistiche e esegue questa azione
 settings_action: {...}    # mostra l'icona impostazioni e esegue questa azione
@@ -65,6 +70,15 @@ buttons:                  # bottoni in fondo
 ```
 
 Le azioni sono quelle standard di Home Assistant (`navigate`, `more-info`, `call-service`, ...).
+
+## Popup con Browser Mod
+
+Se [Browser Mod](https://github.com/thomasloven/hass-browser_mod) è installato (da HACS / Marketplace,
+poi Impostazioni → Dispositivi e servizi → aggiungi l'integrazione *Browser Mod*), l'ingranaggio e la
+campanella aprono il pannello Medicine o Notifiche in un **popup**, solo sul dispositivo che stai usando.
+La card resta compatta e il popup si chiude con la X.
+
+Senza Browser Mod, o con `browser_mod: false`, i pannelli si aprono dentro la card come prima.
 
 ## Cambiare i colori
 

@@ -120,3 +120,48 @@ console.log('28 campanella richiude:', !r7.querySelector('.srow') && !r7.querySe
 const el8 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el8);
 el8.setConfig({ slots: 3 }); el8.hass = hass;
 console.log('29 senza helper notifiche, niente campanella:', !el8.shadowRoot.querySelector('[data-act="notif"]'));
+
+// ---- 30+: Browser Mod (popup) ----
+const el9 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el9);
+const hassBM = Object.assign({}, hass3, { services: { browser_mod: { popup: {} } } });
+const popups = []; w.document.addEventListener('ll-custom', (ev) => popups.push(ev.detail));
+el9.setConfig({ type: 'custom:smart-medicine-card', slots: 3, stats_action: { action: 'none' } }); el9.hass = hassBM;
+el9.shadowRoot.querySelector('[data-act="edit"]').click();
+const p1 = popups[0] && popups[0].browser_mod;
+console.log('30 ingranaggio con Browser Mod:', p1 && p1.service, '|', p1 && p1.data.title, '|', p1 && JSON.stringify(p1.data.content));
+console.log('31 la card resta chiusa:', !el9.shadowRoot.querySelector('#tools .round.on') && !!el9.shadowRoot.querySelector('#prog:not([style*="none"])'));
+el9.shadowRoot.querySelector('[data-act="notif"]').click();
+console.log('32 campanella con Browser Mod:', popups[1] && popups[1].browser_mod.data.title, '| panel:', popups[1] && popups[1].browser_mod.data.content.panel);
+popups.length = 0;
+el9.setConfig({ slots: 3, browser_mod: false }); el9.hass = hassBM;
+el9.shadowRoot.querySelector('[data-act="edit"]').click();
+console.log('33 browser_mod: false, pannello dentro la card:', popups.length === 0, '|', el9.shadowRoot.querySelectorAll('.row').length, 'righe');
+// card dentro il popup
+const el10 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el10);
+el10.setConfig(p1.data.content); el10.hass = hassBM;
+const r10 = el10.shadowRoot;
+console.log('34 popup Medicine: righe', r10.querySelectorAll('.row').length, '| aggiungi:', !!r10.querySelector('[data-act="add"]'), '| intestazione nascosta:', r10.querySelector('ha-card').classList.contains('panel'));
+const el11 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el11);
+el11.setConfig(Object.assign({}, p1.data.content, { panel: 'notif' })); el11.hass = hassBM;
+console.log('35 popup Notifiche:', [...el11.shadowRoot.querySelectorAll('.srow .mname')].length, 'impostazioni | niente popup nel popup:', !el11._usePopup());
+const el12 = w.document.createElement('smart-medicine-card'); w.document.body.appendChild(el12);
+el12.setConfig({ slots: 3, panel: 'notif' }); el12.hass = hass;
+console.log('36 popup Notifiche senza helper:', el12.shadowRoot.querySelector('.empty') && el12.shadowRoot.querySelector('.empty').textContent);
+
+// ---- 37+: editor visuale ----
+const Card = w.customElements.get('smart-medicine-card');
+console.log('37 stub senza hass:', JSON.stringify(Card.getStubConfig()), '| con 3 slot:', JSON.stringify(Card.getStubConfig(hass)));
+const ed = Card.getConfigElement(); w.document.body.appendChild(ed);
+console.log('38 editor:', ed.tagName.toLowerCase());
+// ha-form finto: registra cio' che riceve
+class FakeForm extends w.HTMLElement {}
+w.customElements.define('ha-form', FakeForm);
+ed.setConfig({ type: 'custom:smart-medicine-card', slots: 5, buttons: [{ name: 'Storico' }] }); ed.hass = hassBM;
+const form = ed.shadowRoot.querySelector('ha-form');
+console.log('39 ha-form: campi', JSON.stringify(form.schema.map((s) => s.name)), '| data.browser_mod:', form.data.browser_mod, '| slots:', form.data.slots);
+console.log('40 avviso:', ed.shadowRoot.getElementById('info').textContent.replace(/\s+/g, ' ').trim());
+const changes = []; ed.addEventListener('config-changed', (ev) => changes.push(ev.detail.config));
+form.dispatchEvent(new w.CustomEvent('value-changed', { detail: { value: Object.assign({}, form.data, { slots: 3, name: 'Le mie medicine', stats_action: undefined }) } }));
+console.log('41 config dopo modifica:', JSON.stringify(changes[0]));
+form.dispatchEvent(new w.CustomEvent('value-changed', { detail: { value: Object.assign({}, form.data, { slots: 3, browser_mod: false }) } }));
+console.log('42 browser_mod spento:', JSON.stringify(changes[1]), '|', ed.shadowRoot.getElementById('info').textContent.includes('disattivato'));

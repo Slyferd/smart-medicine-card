@@ -1,7 +1,9 @@
-# MODALITA' 1 (consigliata): elenco modificabile dalla card (matita in alto a destra)
+# MODALITA' 1 (consigliata): elenco modificabile dalla card (ingranaggio in alto a destra)
+# Piu' semplice: aggiungi la card dalla dashboard e usa l'editor visuale.
 type: custom:smart-medicine-card
 name: Medicine
 slots: 12                 # quanti posti per le medicine (devono esistere negli helper generati)
+# browser_mod: false      # opzionale: pannelli dentro la card anche se Browser Mod e' installato
 settings_action:          # opzionale: icona ingranaggio con una azione di Home Assistant
   action: navigate
   navigation_path: /config/helpers

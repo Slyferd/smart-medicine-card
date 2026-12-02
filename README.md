@@ -21,6 +21,8 @@ Tema scuro pensato per le dashboard di Home Assistant. Nessuna dipendenza, un so
 - **Ingranaggio e campanella in alto a destra** aprono due pannelli separati, tutto in grafica e senza YAML:
   - *Medicine* (ingranaggio): aggiungi, cambia orario/giorni/dose/icona, elimina. Le modifiche restano nei giorni successivi (anche dopo un riavvio)
   - *Notifiche* (campanella): scegli da elenco i telefoni e gli altoparlanti Alexa che ricevono l'avviso e le persone che contano come "a casa"; annuncio vocale on/off, "solo se sono a casa", ogni quanti minuti ripetere
+- Con [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installato, i due pannelli si aprono in un **popup**
+- **Editor visuale**: la card si configura dall'interfaccia di Home Assistant, senza YAML
 - Mostra solo le medicine previste **oggi**, ordinate per orario, con barra di avanzamento
 - Tasti ✓ Presa e ✗ Dimenticata; toccando lo stato si annulla
 - Evidenzia le medicine in ritardo
@@ -53,9 +55,10 @@ Copia `smart-medicine-card.js` in `/config/www/` e aggiungi la risorsa `/local/s
 2. Copia `examples/medicine.config.json`, inserisci le tue medicine iniziali e il tuo servizio notify
 3. Genera i file: `python3 tools/genera_package.py mio.json`
 4. Metti `output/medicine_package.yaml` in `/config/packages/`, crea le 3 automazioni da
-   `output/automazioni_da_incollare/` e usa `output/card.yaml` in una card manuale
-5. Riavvia Home Assistant e avvia **una volta** lo script "Medicine - carica elenco iniziale"
-6. Da qui in poi gestisci tutto dalla card: niente più YAML per aggiungere o cambiare una medicina
+   `output/automazioni_da_incollare/`
+5. Aggiungi la card dalla dashboard: Modifica → **Aggiungi card** → cerca *Smart Medicine Card* (si configura dall'editor visuale)
+6. Riavvia Home Assistant e avvia **una volta** lo script "Medicine - carica elenco iniziale"
+7. Da qui in poi gestisci tutto dalla card: niente più YAML per aggiungere o cambiare una medicina
 
 L'elenco vive in Home Assistant in un numero fisso di posti (`slots`, default 12). Per averne di più
 cambia `slots` nel JSON e rigenera.
