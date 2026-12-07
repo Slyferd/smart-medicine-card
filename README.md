@@ -4,6 +4,9 @@
 [![Release](https://img.shields.io/github/v/release/Slyferd/smart-medicine-card)](https://github.com/Slyferd/smart-medicine-card/releases)
 [![Validazione HACS](https://github.com/Slyferd/smart-medicine-card/actions/workflows/validate.yaml/badge.svg)](https://github.com/Slyferd/smart-medicine-card/actions/workflows/validate.yaml)
 
+☕ Se trovi utili i miei progetti, puoi offrirmi un caffè su [PayPal](https://paypal.me).
+
+
 Card Lovelace per Home Assistant che tiene traccia delle medicine di ogni giorno:
 elenco di oggi con orari, barra di avanzamento, tasti **Presa** / **Dimenticata**
 e notifica sul telefono che si ripete finché non rispondi.
